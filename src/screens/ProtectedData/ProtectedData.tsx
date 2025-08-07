@@ -32,7 +32,7 @@ export const ProtectedData = () => {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
       <View style={styles.listContainer}>
-        <ProtectedDataList protectedData={protectedData} error={fetchError} isLoading={fetchIsLoading} />
+        <ProtectedDataList protectedData={protectedData} error={fetchError} isLoading={fetchIsLoading} onRefresh={fetchProtectedData} />
       </View>
 
       <View style={styles.formContainer}>

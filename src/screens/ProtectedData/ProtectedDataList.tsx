@@ -1,20 +1,44 @@
-import { Text, FlatList, View, ActivityIndicator, StyleSheet } from "react-native";
+import { Text, FlatList, View, ActivityIndicator, StyleSheet, Pressable, Alert } from "react-native";
+import { useDeleteItem } from "../../hooks/useDeleteItem";
+import { useEffect, useState } from "react";
 
 type ProtectedDataListProps = {
   protectedData: any;
   error: any;
   isLoading: boolean;
+  onRefresh: () => void;
 };
 
-export const ProtectedDataList = ({ protectedData, error, isLoading }: ProtectedDataListProps) => {
+export const ProtectedDataList = ({ protectedData, error, isLoading, onRefresh }: ProtectedDataListProps) => {
   const areNotItems = protectedData?.items?.length === 0;
+  const { deleteItem, error: deleteItemError, isLoading: deleteItemIsLoading } = useDeleteItem();
+  const [deletingItemId, setDeletingItemId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (deleteItemError) {
+      Alert.alert("Error", deleteItemError.message);
+      setDeletingItemId(null);
+    }
+  }, [deleteItemError]);
+
+  const handleDelete = async (id: string) => {
+    setDeletingItemId(id);
+    await deleteItem(id);
+    setDeletingItemId(null);
+    onRefresh();
+  };
 
   const renderItem = ({ item }: { item: { id: string; title: string; content: string } }) => (
     <View style={styles.itemContainer}>
-      <Text style={styles.itemTitle}>{item.title}</Text>
-      <Text style={styles.itemContent} numberOfLines={2}>
-        {item.content}
-      </Text>
+      <View style={styles.itemContent}>
+        <Text style={styles.itemTitle}>{item.title}</Text>
+        <Text style={styles.itemDescription} numberOfLines={2}>
+          {item.content}
+        </Text>
+      </View>
+      <Pressable onPress={() => handleDelete(item.id)} style={({ pressed }) => [styles.deleteButton, pressed && styles.deleteButtonPressed]}>
+        {deletingItemId === item.id ? <ActivityIndicator size="small" color="#d32f2f" /> : <Text style={styles.deleteButtonText}>✕</Text>}
+      </Pressable>
     </View>
   );
 
@@ -77,6 +101,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 3,
     elevation: 3,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  itemContent: {
+    flex: 1,
+    marginRight: 12,
   },
   itemTitle: {
     fontSize: 16,
@@ -84,10 +114,26 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     color: "#1a1a1a",
   },
-  itemContent: {
+  itemDescription: {
     fontSize: 14,
     color: "#666666",
     lineHeight: 20,
+  },
+  deleteButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#ffebee",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  deleteButtonPressed: {
+    backgroundColor: "#ffcdd2",
+  },
+  deleteButtonText: {
+    color: "#d32f2f",
+    fontSize: 16,
+    fontWeight: "600",
   },
   separator: {
     height: 12,
