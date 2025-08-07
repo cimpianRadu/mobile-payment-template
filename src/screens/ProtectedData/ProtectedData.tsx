@@ -25,6 +25,10 @@ export const ProtectedData = () => {
     await fetchProtectedData();
   };
 
+  const onMockUnAuthorized = async () => {
+    await fetchProtectedData(true);
+  };
+
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
       <View style={styles.listContainer}>
@@ -36,7 +40,10 @@ export const ProtectedData = () => {
         <Text style={styles.formTitle}>Add Item</Text>
         <TextInput style={styles.input} placeholder="Title" value={title} onChangeText={setTitle} />
         <TextInput style={[styles.input, styles.contentInput]} placeholder="Content" value={content} onChangeText={setContent} multiline numberOfLines={3} />
-        <Button title="Add Item" onPress={onSaveItem} />
+        <View style={styles.buttonContainer}>
+          <Button title="Add Item" onPress={onSaveItem} />
+          <Button title="Mock UnAuthorized" onPress={onMockUnAuthorized} />
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
@@ -52,10 +59,21 @@ const styles = StyleSheet.create({
   },
   formContainer: {
     padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: "#e1e1e1",
     backgroundColor: "#fff",
     gap: 12,
+    borderTopRightRadius: 20,
+    borderTopLeftRadius: 20,
+    borderWidth: 1,
+    borderColor: "#e1e1e1",
+    // Add a subtle shadow
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: -2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 3,
   },
   formTitle: {
     fontSize: 18,
@@ -76,5 +94,10 @@ const styles = StyleSheet.create({
   loadingText: {
     textAlign: "center",
     color: "#666",
+  },
+  buttonContainer: {
+    flexDirection: "row",
+    gap: 10,
+    justifyContent: "space-between",
   },
 });
