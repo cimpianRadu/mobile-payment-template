@@ -7,6 +7,7 @@ import { SignIn } from "./src/screens/SignIn";
 import { SignUp } from "./src/screens/SignUp";
 import { Home } from "./src/screens/Home";
 import { PublicData } from "./src/screens/PublicData";
+import { ProtectedData } from "./src/screens/ProtectedData";
 
 const Stack = createNativeStackNavigator();
 
@@ -27,7 +28,10 @@ function AppContent() {
             <Stack.Screen name="PublicData" component={PublicData} />
           </>
         ) : (
-          <Stack.Screen name="Home" component={Home} />
+          <>
+            <Stack.Screen name="Home" component={Home} />
+            <Stack.Screen name="ProtectedData" component={ProtectedData} />
+          </>
         )}
       </Stack.Navigator>
     </NavigationContainer>

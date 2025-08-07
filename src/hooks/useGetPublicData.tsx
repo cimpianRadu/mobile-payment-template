@@ -13,6 +13,10 @@ export const useGetPublicData = () => {
         const response = await fetch(process.env.EXPO_PUBLIC_SERVER + "/public/public");
 
         const data = await response.json();
+        console.log("On fetch public data", response.status);
+        if (response.status < 200 || response.status >= 300) {
+          throw new Error("Failed to fetch public data");
+        }
         setPublicData(data);
       } catch (error) {
         setError(error);

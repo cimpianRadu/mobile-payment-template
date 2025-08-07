@@ -1,10 +1,12 @@
 import { useAuth } from "@clerk/clerk-expo";
 import { View, Text, Button, StyleSheet, ScrollView } from "react-native";
 import { useState, useEffect } from "react";
+import { useNavigation } from "@react-navigation/native";
 
 export function Home() {
   const { signOut, user, getToken } = useAuth();
   const [token, setToken] = useState<string | null>(null);
+  const navigation = useNavigation();
 
   const fetchToken = async () => {
     try {
@@ -22,6 +24,10 @@ export function Home() {
     fetchToken();
   }, []);
 
+  const getProtectedData = async () => {
+    navigation.navigate("ProtectedData" as never);
+  };
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Welcome {user?.emailAddresses[0]?.emailAddress}</Text>
@@ -32,6 +38,7 @@ export function Home() {
       </Text>
 
       <View style={styles.buttonContainer}>
+        <Button onPress={getProtectedData} title="Get Protected Data" />
         <Button onPress={fetchToken} title="Refresh Token" />
         <View style={styles.buttonSpacer} />
         <Button onPress={() => signOut()} title="Sign out" color="#ff4444" />
