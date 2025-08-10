@@ -2,12 +2,16 @@ import { useAuth, useUser } from "@clerk/clerk-expo";
 import { View, Text, Button, StyleSheet, ScrollView } from "react-native";
 import { useState, useEffect } from "react";
 import { useNavigation } from "@react-navigation/native";
+import { useEnsureUserCreated } from "../hooks/useEnsureUserCreated";
 
 export function Home() {
   const { signOut, getToken } = useAuth();
   const { user } = useUser();
   const [token, setToken] = useState<string | null>(null);
   const navigation = useNavigation();
+
+  // Ensure user exists in backend - much cleaner than UserBootstrapper component
+  useEnsureUserCreated();
 
   const fetchToken = async () => {
     try {

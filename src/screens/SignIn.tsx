@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { View, TextInput, Button, StyleSheet, Text } from "react-native";
 import { makeRedirectUri } from "expo-auth-session";
 import { useNavigation } from "@react-navigation/native";
+// create-user is handled in Home via useCreateUser hook after session is active
 
 export function SignIn() {
   const { signIn, isLoaded, setActive } = useSignIn();
@@ -38,6 +39,9 @@ export function SignIn() {
 
       if (createdSessionId) {
         await setActive!({ session: createdSessionId });
+        // Best-effort backend create
+        // We cannot import useUser here, so fetch from signInAttempt is not available.
+        // Rely on Clerk session user via Home effect as the primary path.
       }
     } catch (err: any) {
       setError(err?.errors?.[0]?.message || "Google sign-in failed. Please try again.");
