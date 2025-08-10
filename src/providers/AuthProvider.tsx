@@ -3,6 +3,9 @@ import Constants from "expo-constants";
 import { tokenCache } from "../utils/tokenStorage";
 import * as WebBrowser from "expo-web-browser";
 
+// Ensure the auth session completes on native after returning from the browser
+WebBrowser.maybeCompleteAuthSession();
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const publishableKey = Constants.expoConfig?.extra?.clerkPublishableKey;
 
@@ -11,13 +14,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }
 
   return (
-    <ClerkProvider
-      publishableKey={publishableKey}
-      tokenCache={tokenCache}
-      webBrowserRedirectCallback={(redirectUrl) => {
-        WebBrowser.openAuthSessionAsync(redirectUrl);
-      }}
-    >
+    <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
       {children}
     </ClerkProvider>
   );

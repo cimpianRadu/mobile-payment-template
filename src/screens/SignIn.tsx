@@ -1,19 +1,13 @@
-import { useSignIn } from "@clerk/clerk-expo";
-import { useState } from "react";
+import { useSignIn, useOAuth } from "@clerk/clerk-expo";
+import { useCallback, useState } from "react";
 import { View, TextInput, Button, StyleSheet, Text } from "react-native";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { makeRedirectUri } from "expo-auth-session";
+import { useNavigation } from "@react-navigation/native";
 
-type RootStackParamList = {
-  SignIn: undefined;
-  SignUp: undefined;
-  Home: undefined;
-  PublicData: undefined;
-};
-
-type Props = NativeStackScreenProps<RootStackParamList, "SignIn">;
-
-export function SignIn({ navigation }: Props) {
-  const { signIn, isLoaded } = useSignIn();
+export function SignIn() {
+  const { signIn, isLoaded, setActive } = useSignIn();
+  const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
+  const navigation = useNavigation<any>();
   const [emailAddress, setEmailAddress] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -24,19 +18,31 @@ export function SignIn({ navigation }: Props) {
     }
 
     try {
-      const completeSignIn = await signIn.create({
+      const signInAttempt = await signIn.create({
         identifier: emailAddress,
         password,
       });
 
-      // Complete the sign-in process
-      await completeSignIn.signIn();
-
-      // Navigation will happen automatically due to auth state change
+      if (signInAttempt.createdSessionId) {
+        await setActive!({ session: signInAttempt.createdSessionId });
+      }
     } catch (err: any) {
       setError(err.errors[0].message);
     }
   };
+
+  const onGoogleSignInPress = useCallback(async () => {
+    try {
+      const redirectUrl = makeRedirectUri({ scheme: "app-auth-mobile", path: "/oauth-native-callback" });
+      const { createdSessionId, setActive /* signIn, signUp */ } = await startOAuthFlow({ redirectUrl });
+
+      if (createdSessionId) {
+        await setActive!({ session: createdSessionId });
+      }
+    } catch (err: any) {
+      setError(err?.errors?.[0]?.message || "Google sign-in failed. Please try again.");
+    }
+  }, [startOAuthFlow]);
 
   return (
     <View style={styles.container}>
@@ -46,6 +52,9 @@ export function SignIn({ navigation }: Props) {
       </View>
 
       <Button onPress={onSignInPress} title="Sign in" />
+
+      <View style={{ height: 10 }} />
+      <Button onPress={onGoogleSignInPress} title="Continue with Google" />
 
       <Button onPress={() => navigation.navigate("SignUp")} title="Don't have an account? Sign up" />
 

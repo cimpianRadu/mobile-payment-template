@@ -1,19 +1,13 @@
-import { useSignUp } from "@clerk/clerk-expo";
-import { useState } from "react";
+import { useOAuth, useSignUp } from "@clerk/clerk-expo";
+import { useCallback, useState } from "react";
 import { View, TextInput, Button, StyleSheet, Text } from "react-native";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { makeRedirectUri } from "expo-auth-session";
+import { useNavigation } from "@react-navigation/native";
 
-type RootStackParamList = {
-  SignIn: undefined;
-  SignUp: undefined;
-  Home: undefined;
-  PublicData: undefined;
-};
-
-type Props = NativeStackScreenProps<RootStackParamList, "SignUp">;
-
-export function SignUp({ navigation }: Props) {
+export function SignUp() {
   const { isLoaded, signUp } = useSignUp();
+  const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
+  const navigation = useNavigation<any>();
   const [emailAddress, setEmailAddress] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -40,6 +34,19 @@ export function SignUp({ navigation }: Props) {
     }
   };
 
+  const onGoogleSignUpPress = useCallback(async () => {
+    try {
+      const redirectUrl = makeRedirectUri({ scheme: "app-auth-mobile", path: "/oauth-native-callback" });
+      const { createdSessionId, setActive /* signIn, signUp */ } = await startOAuthFlow({ redirectUrl });
+
+      if (createdSessionId) {
+        await setActive!({ session: createdSessionId });
+      }
+    } catch (err: any) {
+      setError(err?.errors?.[0]?.message || "Google sign-up failed. Please try again.");
+    }
+  }, [startOAuthFlow]);
+
   return (
     <View style={styles.container}>
       <View style={styles.inputContainer}>
@@ -48,6 +55,9 @@ export function SignUp({ navigation }: Props) {
       </View>
 
       <Button onPress={onSignUpPress} title="Sign up" />
+
+      <View style={{ height: 10 }} />
+      <Button onPress={onGoogleSignUpPress} title="Continue with Google" />
 
       <Button onPress={() => navigation.navigate("SignIn")} title="Already have an account? Sign in" />
 

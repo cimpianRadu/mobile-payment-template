@@ -1,10 +1,11 @@
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth, useUser } from "@clerk/clerk-expo";
 import { View, Text, Button, StyleSheet, ScrollView } from "react-native";
 import { useState, useEffect } from "react";
 import { useNavigation } from "@react-navigation/native";
 
 export function Home() {
-  const { signOut, user, getToken } = useAuth();
+  const { signOut, getToken } = useAuth();
+  const { user } = useUser();
   const [token, setToken] = useState<string | null>(null);
   const navigation = useNavigation();
 
