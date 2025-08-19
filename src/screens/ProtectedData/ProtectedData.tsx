@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TextInput, Button, Alert, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, Alert, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { useGetProtectedData } from "../../hooks/useGetProtectedData";
 import { useSaveItem } from "../../hooks/useSaveItem";
 import { ProtectedDataList } from "./ProtectedDataList";
+import { Button, Input, Card, LoadingSpinner } from "../../components";
+import { colors, spacing, textStyles, borderRadius, shadows } from "../../theme";
 
 export const ProtectedData = () => {
   const { protectedData, error: fetchError, isLoading: fetchIsLoading, fetchProtectedData } = useGetProtectedData();
@@ -35,16 +37,30 @@ export const ProtectedData = () => {
         <ProtectedDataList protectedData={protectedData} error={fetchError} isLoading={fetchIsLoading} onRefresh={fetchProtectedData} />
       </View>
 
-      <View style={styles.formContainer}>
-        {saveItemIsLoading && <Text style={styles.loadingText}>Loading...</Text>}
-        <Text style={styles.formTitle}>Add Item</Text>
-        <TextInput style={styles.input} placeholder="Title" value={title} onChangeText={setTitle} />
-        <TextInput style={[styles.input, styles.contentInput]} placeholder="Content" value={content} onChangeText={setContent} multiline numberOfLines={3} />
-        <View style={styles.buttonContainer}>
-          <Button title="Add Item" onPress={onSaveItem} />
-          <Button title="Mock UnAuthorized" onPress={onMockUnAuthorized} />
+      <Card style={styles.formContainer} shadow="lg">
+        {saveItemIsLoading && <LoadingSpinner text="Saving item..." />}
+
+        <Text style={styles.formTitle}>Add New Item</Text>
+
+        <View style={styles.inputContainer}>
+          <Input label="Title" placeholder="Enter title" value={title} onChangeText={setTitle} containerStyle={styles.inputWrapper} />
+          <Input
+            label="Content"
+            placeholder="Enter content"
+            value={content}
+            onChangeText={setContent}
+            multiline
+            numberOfLines={3}
+            style={styles.contentInput}
+            containerStyle={styles.inputWrapper}
+          />
         </View>
-      </View>
+
+        <View style={styles.buttonContainer}>
+          <Button title="Add Item" onPress={onSaveItem} disabled={!title.trim() || !content.trim() || saveItemIsLoading} size="base" />
+          <Button title="Test Unauthorized" onPress={onMockUnAuthorized} variant="outline" size="base" />
+        </View>
+      </Card>
     </KeyboardAvoidingView>
   );
 };
@@ -52,52 +68,39 @@ export const ProtectedData = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: colors.background.secondary,
   },
   listContainer: {
     flex: 1,
   },
   formContainer: {
-    padding: 16,
-    backgroundColor: "#fff",
-    gap: 12,
-    borderTopRightRadius: 20,
-    borderTopLeftRadius: 20,
-    borderWidth: 1,
-    borderColor: "#e1e1e1",
-    // Add a subtle shadow
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: -2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
+    borderTopRightRadius: borderRadius.xl,
+    borderTopLeftRadius: borderRadius.xl,
+    borderBottomRightRadius: 0,
+    borderBottomLeftRadius: 0,
+    marginTop: spacing.sm,
   },
   formTitle: {
     fontSize: 18,
     fontWeight: "600",
-    marginBottom: 4,
+    color: colors.text.primary,
+    marginBottom: spacing.md,
+    textAlign: "center",
   },
-  input: {
-    borderWidth: 1,
-    borderColor: "#e1e1e1",
-    borderRadius: 8,
-    padding: 12,
-    backgroundColor: "#f8f8f8",
+  inputContainer: {
+    marginBottom: spacing.md,
+  },
+  inputWrapper: {
+    marginBottom: spacing.sm,
   },
   contentInput: {
     minHeight: 80,
     textAlignVertical: "top",
   },
-  loadingText: {
-    textAlign: "center",
-    color: "#666",
-  },
   buttonContainer: {
     flexDirection: "row",
-    gap: 10,
+    gap: spacing.sm,
     justifyContent: "space-between",
+    alignItems: "center",
   },
 });

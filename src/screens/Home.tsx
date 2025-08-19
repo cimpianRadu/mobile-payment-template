@@ -1,8 +1,10 @@
 import { useAuth, useUser } from "@clerk/clerk-expo";
-import { View, Text, Button, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useState, useEffect } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { useEnsureUserCreated } from "../hooks/useEnsureUserCreated";
+import { Button, Card } from "../components";
+import { colors, spacing, textStyles, borderRadius } from "../theme";
 
 export function Home() {
   const { signOut, getToken } = useAuth();
@@ -34,19 +36,26 @@ export function Home() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Welcome {user?.emailAddresses[0]?.emailAddress}</Text>
+    <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Welcome Back!</Text>
+        <Text style={styles.subtitle}>{user?.emailAddresses[0]?.emailAddress}</Text>
+      </View>
 
-      <Text style={styles.subtitle}>Your JWT Token:</Text>
-      <Text style={styles.token} numberOfLines={3} ellipsizeMode="tail">
-        {token || "Loading token..."}
-      </Text>
+      <Card style={styles.tokenCard}>
+        <Text style={styles.tokenLabel}>Your JWT Token:</Text>
+        <Text style={styles.token} numberOfLines={4} ellipsizeMode="tail">
+          {token || "Loading token..."}
+        </Text>
+        <Button onPress={fetchToken} title="Refresh Token" variant="outline" size="sm" />
+      </Card>
 
       <View style={styles.buttonContainer}>
-        <Button onPress={getProtectedData} title="Get Protected Data" />
-        <Button onPress={fetchToken} title="Refresh Token" />
-        <View style={styles.buttonSpacer} />
-        <Button onPress={() => signOut()} title="Sign out" color="#ff4444" />
+        <Button onPress={getProtectedData} title="View Protected Data" size="lg" />
+      </View>
+
+      <View style={styles.footer}>
+        <Button onPress={() => signOut()} title="Sign Out" variant="destructive" size="base" />
       </View>
     </ScrollView>
   );
@@ -55,35 +64,52 @@ export function Home() {
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    justifyContent: "center",
+    backgroundColor: colors.background.secondary,
+    padding: spacing.lg,
+  },
+  header: {
     alignItems: "center",
-    padding: 20,
+    marginBottom: spacing.xl,
+    marginTop: spacing.lg,
   },
   title: {
-    fontSize: 24,
-    fontWeight: "600",
-    marginBottom: 30,
+    fontSize: 30,
+    fontWeight: "700",
+    color: colors.text.primary,
+    marginBottom: spacing.sm,
+    textAlign: "center",
   },
   subtitle: {
     fontSize: 16,
-    fontWeight: "500",
-    marginBottom: 10,
-    alignSelf: "flex-start",
+    fontWeight: "400",
+    color: colors.text.secondary,
+    textAlign: "center",
+  },
+  tokenCard: {
+    marginBottom: spacing.xl,
+  },
+  tokenLabel: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.text.primary,
+    marginBottom: spacing.sm,
   },
   token: {
     fontSize: 14,
-    backgroundColor: "#f5f5f5",
-    padding: 15,
-    borderRadius: 8,
-    width: "100%",
-    marginBottom: 30,
-    overflow: "hidden",
+    fontWeight: "400",
+    backgroundColor: colors.gray[100],
+    color: colors.text.secondary,
+    padding: spacing.md,
+    borderRadius: borderRadius.sm,
+    marginBottom: spacing.md,
+    fontFamily: "monospace",
+    lineHeight: 18,
   },
   buttonContainer: {
-    width: "100%",
-    marginTop: 10,
+    marginBottom: spacing.xl,
   },
-  buttonSpacer: {
-    height: 15,
+  footer: {
+    marginTop: "auto",
+    paddingTop: spacing.xl,
   },
 });

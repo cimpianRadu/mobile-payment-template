@@ -1,6 +1,8 @@
 import { Text, FlatList, View, ActivityIndicator, StyleSheet, Pressable, Alert } from "react-native";
 import { useDeleteItem } from "../../hooks/useDeleteItem";
 import { useEffect, useState } from "react";
+import { Card, LoadingSpinner } from "../../components";
+import { colors, spacing, textStyles, borderRadius, shadows } from "../../theme";
 
 type ProtectedDataListProps = {
   protectedData: any;
@@ -29,7 +31,7 @@ export const ProtectedDataList = ({ protectedData, error, isLoading, onRefresh }
   };
 
   const renderItem = ({ item }: { item: { id: string; title: string; content: string } }) => (
-    <View style={styles.itemContainer}>
+    <Card style={styles.itemContainer} shadow="sm">
       <View style={styles.itemContent}>
         <Text style={styles.itemTitle}>{item.title}</Text>
         <Text style={styles.itemDescription} numberOfLines={2}>
@@ -37,17 +39,29 @@ export const ProtectedDataList = ({ protectedData, error, isLoading, onRefresh }
         </Text>
       </View>
       <Pressable onPress={() => handleDelete(item.id)} style={({ pressed }) => [styles.deleteButton, pressed && styles.deleteButtonPressed]}>
-        {deletingItemId === item.id ? <ActivityIndicator size="small" color="#d32f2f" /> : <Text style={styles.deleteButtonText}>✕</Text>}
+        {deletingItemId === item.id ? <ActivityIndicator size="small" color={colors.error[500]} /> : <Text style={styles.deleteButtonText}>✕</Text>}
       </Pressable>
-    </View>
+    </Card>
   );
 
   const renderContent = () => {
     if (error) {
-      return <Text style={styles.messageText}>Error: {error.message}</Text>;
+      return (
+        <View style={styles.messageContainer}>
+          <Card style={styles.errorCard}>
+            <Text style={styles.errorTitle}>Error</Text>
+            <Text style={styles.errorMessage}>{error.message}</Text>
+          </Card>
+        </View>
+      );
     }
     return areNotItems ? (
-      <Text style={styles.messageText}>No items found</Text>
+      <View style={styles.messageContainer}>
+        <Card style={styles.emptyCard}>
+          <Text style={styles.emptyTitle}>No Items</Text>
+          <Text style={styles.emptyMessage}>Add your first item using the form below</Text>
+        </Card>
+      </View>
     ) : (
       <FlatList
         data={protectedData?.items}
@@ -55,6 +69,7 @@ export const ProtectedDataList = ({ protectedData, error, isLoading, onRefresh }
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContainer}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
+        showsVerticalScrollIndicator={false}
       />
     );
   };
@@ -62,11 +77,7 @@ export const ProtectedDataList = ({ protectedData, error, isLoading, onRefresh }
   return (
     <View style={styles.container}>
       {renderContent()}
-      {isLoading && (
-        <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="small" color="#0066cc" />
-        </View>
-      )}
+      {isLoading && <LoadingSpinner overlay text="Loading data..." />}
     </View>
   );
 };
@@ -76,72 +87,86 @@ const styles = StyleSheet.create({
     flex: 1,
     position: "relative",
   },
-  loadingOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(255,255,255,0.7)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
   listContainer: {
-    padding: 16,
+    padding: spacing.lg,
   },
   itemContainer: {
-    backgroundColor: "white",
-    borderRadius: 8,
-    padding: 16,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
     flexDirection: "row",
     alignItems: "center",
+    padding: spacing.md,
   },
   itemContent: {
     flex: 1,
-    marginRight: 12,
+    marginRight: spacing.sm,
   },
   itemTitle: {
     fontSize: 16,
     fontWeight: "600",
-    marginBottom: 8,
-    color: "#1a1a1a",
+    color: colors.text.primary,
+    marginBottom: spacing.xs,
   },
   itemDescription: {
-    fontSize: 14,
-    color: "#666666",
+    fontSize: 16,
+    fontWeight: "400",
+    color: colors.text.secondary,
     lineHeight: 20,
   },
   deleteButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#ffebee",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.error[50],
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: colors.error[200],
   },
   deleteButtonPressed: {
-    backgroundColor: "#ffcdd2",
+    backgroundColor: colors.error[100],
   },
   deleteButtonText: {
-    color: "#d32f2f",
+    color: colors.error[600],
     fontSize: 16,
     fontWeight: "600",
   },
   separator: {
-    height: 12,
+    height: spacing.sm,
   },
-  messageText: {
+  messageContainer: {
+    flex: 1,
+    justifyContent: "center",
+    padding: spacing.lg,
+  },
+  errorCard: {
+    borderColor: colors.error[200],
+    backgroundColor: colors.error[50],
+  },
+  errorTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: colors.error[700],
+    marginBottom: spacing.sm,
     textAlign: "center",
+  },
+  errorMessage: {
     fontSize: 16,
-    color: "#666666",
-    padding: 16,
+    fontWeight: "400",
+    color: colors.error[600],
+    textAlign: "center",
+  },
+  emptyCard: {
+    alignItems: "center",
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: colors.text.primary,
+    marginBottom: spacing.sm,
+  },
+  emptyMessage: {
+    fontSize: 16,
+    fontWeight: "400",
+    color: colors.text.secondary,
+    textAlign: "center",
   },
 });

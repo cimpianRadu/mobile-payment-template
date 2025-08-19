@@ -19,6 +19,7 @@ export const useGetPublicData = () => {
         }
         setPublicData(data);
       } catch (error) {
+        console.log("Error fetching public data", error);
         setError(error);
       } finally {
         setIsLoading(false);

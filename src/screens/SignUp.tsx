@@ -1,8 +1,10 @@
 import { useOAuth, useSignUp } from "@clerk/clerk-expo";
 import { useCallback, useState } from "react";
-import { View, TextInput, Button, StyleSheet, Text } from "react-native";
+import { View, StyleSheet, Text, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import { makeRedirectUri } from "expo-auth-session";
 import { useNavigation } from "@react-navigation/native";
+import { Button, Input, Card } from "../components";
+import { colors, spacing, textStyles, borderRadius } from "../theme";
 
 export function SignUp() {
   const { isLoaded, signUp, setActive } = useSignUp();
@@ -61,61 +63,139 @@ export function SignUp() {
   }, [startOAuthFlow]);
 
   return (
-    <View style={styles.container}>
-      {!pendingVerification ? (
-        <>
-          <View style={styles.inputContainer}>
-            <TextInput
-              autoCapitalize="none"
-              value={emailAddress}
-              placeholder="Email..."
-              onChangeText={(email) => setEmailAddress(email)}
-              style={styles.input}
-            />
-            <TextInput value={password} placeholder="Password..." secureTextEntry={true} onChangeText={(pass) => setPassword(pass)} style={styles.input} />
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Text style={styles.title}>{!pendingVerification ? "Create Account" : "Verify Email"}</Text>
+          <Text style={styles.subtitle}>
+            {!pendingVerification ? "Sign up to get started with your account" : `Enter the 6-digit code we sent to ${emailAddress}`}
+          </Text>
+        </View>
+
+        <Card style={styles.formCard}>
+          {!pendingVerification ? (
+            <View style={styles.inputContainer}>
+              <Input
+                label="Email"
+                value={emailAddress}
+                onChangeText={setEmailAddress}
+                placeholder="Enter your email"
+                autoCapitalize="none"
+                keyboardType="email-address"
+                autoComplete="email"
+              />
+              <Input label="Password" value={password} onChangeText={setPassword} placeholder="Create a password" secureTextEntry autoComplete="new-password" />
+            </View>
+          ) : (
+            <View style={styles.inputContainer}>
+              <Input
+                label="Verification Code"
+                value={code}
+                onChangeText={setCode}
+                placeholder="Enter 6-digit code"
+                keyboardType="number-pad"
+                maxLength={6}
+                autoComplete="one-time-code"
+              />
+            </View>
+          )}
+
+          {error && <Text style={styles.error}>{error}</Text>}
+
+          <View style={styles.buttonContainer}>
+            {!pendingVerification ? (
+              <>
+                <Button onPress={onSignUpPress} title="Sign Up" size="lg" />
+
+                <View style={styles.divider}>
+                  <View style={styles.dividerLine} />
+                  <Text style={styles.dividerText}>or</Text>
+                  <View style={styles.dividerLine} />
+                </View>
+
+                <Button onPress={onGoogleSignUpPress} title="Continue with Google" variant="outline" size="lg" />
+              </>
+            ) : (
+              <Button onPress={onVerifyPress} title="Verify Email" size="lg" />
+            )}
           </View>
+        </Card>
 
-          <Button onPress={onSignUpPress} title="Sign up" />
-
-          <View style={{ height: 10 }} />
-          <Button onPress={onGoogleSignUpPress} title="Continue with Google" />
-
-          <Button onPress={() => navigation.navigate("SignIn")} title="Already have an account? Sign in" />
-        </>
-      ) : (
-        <>
-          <View style={styles.inputContainer}>
-            <Text>Enter the 6-digit code we emailed to {emailAddress}</Text>
-            <TextInput autoCapitalize="none" value={code} placeholder="Verification code" onChangeText={(c) => setCode(c)} style={styles.input} />
+        {!pendingVerification && (
+          <View style={styles.footer}>
+            <Button onPress={() => navigation.navigate("SignIn")} title="Already have an account? Sign in" variant="ghost" />
           </View>
-          <Button onPress={onVerifyPress} title="Verify email" />
-        </>
-      )}
-
-      {error && <Text style={styles.error}>{error}</Text>}
-    </View>
+        )}
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background.secondary,
+  },
+  scrollContainer: {
+    flexGrow: 1,
     justifyContent: "center",
-    padding: 20,
+    padding: spacing.lg,
+  },
+  header: {
+    alignItems: "center",
+    marginBottom: spacing.xl,
+  },
+  title: {
+    fontSize: 30,
+    fontWeight: "700",
+    color: colors.text.primary,
+    marginBottom: spacing.sm,
+  },
+  subtitle: {
+    fontSize: 16,
+    fontWeight: "400",
+    color: colors.text.secondary,
+    textAlign: "center",
+    lineHeight: 22,
+  },
+  formCard: {
+    marginBottom: spacing.lg,
   },
   inputContainer: {
-    gap: 20,
-    marginBottom: 20,
+    marginBottom: spacing.md,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 4,
-    padding: 10,
+  buttonContainer: {
+    marginTop: spacing.sm,
+  },
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: spacing.lg,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border.light,
+  },
+  dividerText: {
+    fontSize: 14,
+    fontWeight: "400",
+    color: colors.text.secondary,
+    paddingHorizontal: spacing.md,
+  },
+  footer: {
+    alignItems: "center",
   },
   error: {
-    color: "red",
-    marginTop: 10,
+    fontSize: 14,
+    fontWeight: "400",
+    color: colors.error[500],
     textAlign: "center",
+    marginBottom: spacing.md,
+    backgroundColor: colors.error[50],
+    padding: spacing.sm,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    borderColor: colors.error[200],
   },
 });
